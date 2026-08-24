@@ -22,8 +22,10 @@ pipeline {
 
         stage('Upload to S3') {
             steps {
-                dir('backend') {
-                    sh 'aws s3 cp target/*.jar s3://sneha-jenkins/'
+                withAWS(credentials: 'aws-access', region: 'us-west-2') {
+                    dir('backend') {
+                        sh 'aws s3 cp target/*.jar s3://sneha-jenkins/'
+                    }
                 }
             }
         }
