@@ -14,7 +14,7 @@ pipeline {
 
         stage('Build') {
             steps {
-                dir('Backend') {
+                dir('backend') {
                     sh 'mvn clean package'
                 }
             }
@@ -22,7 +22,7 @@ pipeline {
 
         stage('Upload to S3') {
             steps {
-                dir('Backend') {
+                dir('backend') {
                     sh 'aws s3 cp target/*.jar s3://sneha-jenkins/'
                 }
             }
