@@ -5,7 +5,7 @@ pipeline {
     }
 
     tools {
-        maven 'mvn'
+        maven 'Maven'
     }
 
     environment {
