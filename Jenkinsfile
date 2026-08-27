@@ -148,10 +148,10 @@ pipeline {
                 sh '''
                     sed -i \
                         "s|image:.*|image: ${ECR_REPO}:${BUILD_NUMBER}|" \
-                        k8s/backend/backend-deployment.yaml
+                        backend/backend-deployment.yaml
 
-                    grep "image:" \
-                        k8s/backend/backend-deployment.yaml
+                    echo "Updated image:"
+                    grep "image:" backend/backend-deployment.yaml
                 '''
             }
         }
@@ -169,7 +169,7 @@ pipeline {
                         git config user.name "Sneha Rajmane"
                         git config user.email "sneharajmane1@gmail.com"
 
-                        git add k8s/backend/backend-deployment.yaml
+                        git add backend/backend-deployment.yaml
 
                         git diff --cached --quiet || \
                         git commit -m "Update backend image to ${BUILD_NUMBER}"
@@ -193,13 +193,17 @@ pipeline {
                             --name ${CLUSTER_NAME} \
                             --region ${AWS_REGION}
 
+                        echo "Kubernetes Nodes:"
                         kubectl get nodes
 
+                        echo "ArgoCD Pods:"
                         kubectl get pods -n argocd
 
+                        echo "Applying ArgoCD Application:"
                         kubectl apply \
                             -f argocd/backend-application.yaml
 
+                        echo "ArgoCD Applications:"
                         kubectl get application -n argocd
                     '''
                 }
