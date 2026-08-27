@@ -47,7 +47,7 @@ pipeline {
                     withSonarQubeEnv('SonarQube') {
                         sh '''
                             mvn sonar:sonar \
-                              -Dsonar.projectKey=${SONAR_PROJECT_KEY}
+                                -Dsonar.projectKey=${SONAR_PROJECT_KEY}
                         '''
                     }
                 }
@@ -85,6 +85,26 @@ pipeline {
                         docker images
                     '''
                 }
+            }
+        }
+
+        stage('Trivy Image Scanning') {
+            steps {
+                sh '''
+                    export TMPDIR=/var/tmp/trivy
+                    export TMP=/var/tmp/trivy
+                    export TEMP=/var/tmp/trivy
+
+                    mkdir -p /var/tmp/trivy
+                    chmod 777 /var/tmp/trivy
+
+                    trivy image \
+                        --scanners vuln \
+                        --severity HIGH,CRITICAL \
+                        --exit-code 0 \
+                        --skip-version-check \
+                        easycrud-backend:${BUILD_NUMBER}
+                '''
             }
         }
 
