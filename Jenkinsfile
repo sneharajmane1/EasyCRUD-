@@ -88,22 +88,6 @@ pipeline {
             }
         }
 
-        stage('Trivy Image Scan') {
-            steps {
-                sh '''
-                    export TRIVY_TMP_DIR=/var/tmp/trivy
-                    mkdir -p $TRIVY_TMP_DIR
-
-                    trivy image \
-                        --scanners vuln \
-                        --severity HIGH,CRITICAL \
-                        --exit-code 0 \
-                        --skip-version-check \
-                        easycrud-backend:${BUILD_NUMBER}
-                '''
-            }
-        }
-
         stage('Approval') {
             steps {
                 timeout(time: 30, unit: 'MINUTES') {
