@@ -164,15 +164,26 @@ pipeline {
         // =====================================================
 
         stage('Trivy Image Scan') {
-            steps {
+    steps {
+        sh '''
+            echo "Preparing Trivy directories..."
 
-                sh '''
-                    trivy image \
-                    --scanners vuln \
-                    --severity HIGH,CRITICAL \
-                    --exit-code 0 \
-                    easycrud-backend:${BUILD_NUMBER}
-                '''
+            mkdir -p /home/ubuntu/trivy-cache
+            mkdir -p /home/ubuntu/trivy-tmp
+
+            export TRIVY_CACHE_DIR=/home/ubuntu/trivy-cache
+            export TMPDIR=/home/ubuntu/trivy-tmp
+
+            echo "Running Trivy scan..."
+
+            trivy image \
+              --scanners vuln \
+              --severity HIGH,CRITICAL \
+              --exit-code 0 \
+              easycrud-backend:${BUILD_NUMBER}
+        '''
+    }
+}
 
             }
         }
