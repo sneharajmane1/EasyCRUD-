@@ -1,9 +1,7 @@
-```jsx
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API_URL =
-  "http://afe80c5c37ed64f6ba84caa244bf7612-1470129542.us-west-2.elb.amazonaws.com:8080/students";
+const API_URL = "http://afe80c5c37ed64f6ba84caa244bf7612-1470129542.us-west-2.elb.amazonaws.com:8080/students";
 
 function App() {
   const [students, setStudents] = useState([]);
@@ -27,7 +25,7 @@ function App() {
       setStudents(data);
       setMessage("");
     } catch (error) {
-      console.error("Backend Error:", error);
+      console.error(error);
       setMessage("Backend is not connected.");
     }
   };
@@ -47,11 +45,16 @@ function App() {
     e.preventDefault();
 
     try {
-      const url = editingId ? `${API_URL}/${editingId}` : API_URL;
-      const method = editingId ? "PUT" : "POST";
+      let url = API_URL;
+      let method = "POST";
+
+      if (editingId !== null) {
+        url = API_URL + "/" + editingId;
+        method = "PUT";
+      }
 
       const response = await fetch(url, {
-        method,
+        method: method,
         headers: {
           "Content-Type": "application/json",
         },
@@ -62,11 +65,11 @@ function App() {
         throw new Error("Request failed");
       }
 
-      setMessage(
-        editingId
-          ? "Student updated successfully!"
-          : "Student added successfully!"
-      );
+      if (editingId !== null) {
+        setMessage("Student updated successfully!");
+      } else {
+        setMessage("Student added successfully!");
+      }
 
       setForm({
         name: "",
@@ -75,9 +78,10 @@ function App() {
       });
 
       setEditingId(null);
+
       await loadStudents();
     } catch (error) {
-      console.error("Operation Error:", error);
+      console.error(error);
       setMessage("Operation failed.");
     }
   };
@@ -95,12 +99,16 @@ function App() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this student?")) {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this student?"
+    );
+
+    if (!confirmDelete) {
       return;
     }
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
+      const response = await fetch(API_URL + "/" + id, {
         method: "DELETE",
       });
 
@@ -109,9 +117,10 @@ function App() {
       }
 
       setMessage("Student deleted successfully!");
+
       await loadStudents();
     } catch (error) {
-      console.error("Delete Error:", error);
+      console.error(error);
       setMessage("Delete failed.");
     }
   };
@@ -137,7 +146,7 @@ function App() {
 
       <main>
         <section className="form-card">
-          <h2>{editingId ? "Update Student" : "Add Student"}</h2>
+          <h2>{editingId !== null ? "Update Student" : "Add Student"}</h2>
 
           <form onSubmit={handleSubmit}>
             <input
@@ -168,10 +177,10 @@ function App() {
             />
 
             <button type="submit">
-              {editingId ? "Update Student" : "Add Student"}
+              {editingId !== null ? "Update Student" : "Add Student"}
             </button>
 
-            {editingId && (
+            {editingId !== null && (
               <button
                 type="button"
                 className="cancel"
@@ -236,4 +245,3 @@ function App() {
 }
 
 export default App;
-```
