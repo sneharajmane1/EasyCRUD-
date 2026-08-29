@@ -1,7 +1,9 @@
+```jsx
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API_URL = "http://localhost:8080/students";
+const API_URL =
+  "http://afe80c5c37ed64f6ba84caa244bf7612-1470129542.us-west-2.elb.amazonaws.com:8080/students";
 
 function App() {
   const [students, setStudents] = useState([]);
@@ -16,13 +18,17 @@ function App() {
   const loadStudents = async () => {
     try {
       const response = await fetch(API_URL);
-      if (!response.ok) throw new Error("Failed to fetch students");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch students");
+      }
 
       const data = await response.json();
       setStudents(data);
+      setMessage("");
     } catch (error) {
+      console.error("Backend Error:", error);
       setMessage("Backend is not connected.");
-      console.error(error);
     }
   };
 
@@ -41,10 +47,7 @@ function App() {
     e.preventDefault();
 
     try {
-      const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
-
+      const url = editingId ? `${API_URL}/${editingId}` : API_URL;
       const method = editingId ? "PUT" : "POST";
 
       const response = await fetch(url, {
@@ -72,10 +75,10 @@ function App() {
       });
 
       setEditingId(null);
-      loadStudents();
+      await loadStudents();
     } catch (error) {
+      console.error("Operation Error:", error);
       setMessage("Operation failed.");
-      console.error(error);
     }
   };
 
@@ -106,10 +109,10 @@ function App() {
       }
 
       setMessage("Student deleted successfully!");
-      loadStudents();
+      await loadStudents();
     } catch (error) {
+      console.error("Delete Error:", error);
       setMessage("Delete failed.");
-      console.error(error);
     }
   };
 
@@ -231,3 +234,6 @@ function App() {
     </div>
   );
 }
+
+export default App;
+```
