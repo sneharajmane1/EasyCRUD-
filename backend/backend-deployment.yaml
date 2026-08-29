@@ -16,6 +16,6 @@ spec:
     spec:
       containers:
         - name: backend
-          image: public.ecr.aws/f9m3i3c8/backend-repo:33
+          image: public.ecr.aws/f9m3i3c8/backend-repo:35
           ports:
             - containerPort: 8080
