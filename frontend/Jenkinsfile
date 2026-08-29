@@ -15,7 +15,8 @@ pipeline {
             steps {
                 git branch: "main",
                     credentialsId: "github-cred",
-                    url: "https://github.com/GauriZombade/EasyCRUD.git"
+                    url: "https://github.com/sneharajmane1/EasyCRUD-Project.git"
+
             }
         }
 
